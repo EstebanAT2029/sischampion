@@ -1,0 +1,8 @@
+RewriteEngine On
+
+# Si tu proyecto está en: https://tu-dominio.com/sisfut/public/
+RewriteBase /sisfut/public/
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]
