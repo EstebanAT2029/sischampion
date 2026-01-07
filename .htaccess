@@ -1,0 +1,4 @@
+Options -Indexes
+RewriteEngine On
+RewriteCond %{REQUEST_URI} ^/sischampion/?$
+RewriteRule ^(.*)$ /sischampion/public/ [R=302,L]

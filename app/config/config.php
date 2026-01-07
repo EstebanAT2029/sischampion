@@ -10,6 +10,6 @@ return [
     'charset' => 'utf8mb4',
   ],
   'app' => [
-    'base_path' => '/sisfut/public', // si está en subcarpeta (hosting)
+    'base_path' => '/sischampion/public', // si está en subcarpeta (hosting)
   ],
 ];

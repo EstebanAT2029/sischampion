@@ -19,39 +19,38 @@ final class Router
 
   public function dispatch(): void
   {
-    $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-    $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+      $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+      $uri = $_SERVER['REQUEST_URI'] ?? '/';
 
-    $config = require __DIR__ . '/../config/config.php';
-    $base = $config['app']['base_path'] ?? '';
-    if ($base && str_starts_with($path, $base)) {
-      $path = substr($path, strlen($base));
-      if ($path === '') $path = '/';
-    }
+      // Quitar query string
+      $path = parse_url($uri, PHP_URL_PATH) ?? '/';
 
-    $path = $this->normalize($path);
-    $handler = $this->routes[$method][$path] ?? null;
+      $config = require __DIR__ . '/../config/config.php';
+      $basePath = $config['app']['base_path'] ?? '';
 
-    if (!$handler) {
-      http_response_code(404);
-      exit('404 - Ruta no encontrada');
-    }
+      // Quitar base_path del inicio
+      if ($basePath && strpos($path, $basePath) === 0) {
+          $path = substr($path, strlen($basePath));
+      }
 
-    [$controller, $action] = explode('@', $handler);
-    $controllerClass = 'App\\Controllers\\' . $controller;
+      // Normalizar
+      $path = '/' . trim($path, '/');
+      if ($path === '//') {
+          $path = '/';
+      }
 
-    if (!class_exists($controllerClass)) {
-      http_response_code(500);
-      exit('Controlador no existe');
-    }
+      $handler = $this->routes[$method][$path] ?? null;
 
-    $obj = new $controllerClass();
-    if (!method_exists($obj, $action)) {
-      http_response_code(500);
-      exit('Acción no existe');
-    }
+      if (!$handler) {
+          http_response_code(404);
+          exit('404 - Ruta no encontrada');
+      }
 
-    $obj->$action();
+      [$controller, $action] = explode('@', $handler);
+      $controllerClass = 'App\\Controllers\\' . $controller;
+
+      $obj = new $controllerClass();
+      $obj->$action();
   }
 
   private function normalize(string $path): string
